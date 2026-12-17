@@ -20,8 +20,7 @@ DTYPES = {'float32': torch.float32, 'float64': torch.float64}
 EPS = 1e-10   # added to numerator and denominator of the normalized gap to avoid 0/0
 
 STAT_FIELDS = ['mean', 'median', 'std', 'sem', 'ci95_halfwidth', 'min', 'max', 'p05', 'p95']
-# 'last' = evaluation-weighted mean of the per-iteration best over the last fraction of the budget
-# 'best' = best value found over the entire trajectory
+
 SCORES = ['last', 'best']
 STAT_COLS = [f'{s}_{k}' for s in SCORES for k in STAT_FIELDS]
 COMMON_PARAMS = ['algorithm', 'target', 'd', 'budget', 'reps', 'base_seed', 'dtype', 'last_frac',
@@ -147,6 +146,11 @@ def main(args):
     algo_name, target_name = args.algorithm, args.target
     d, reps, budget, base_seed = args.d, args.reps, args.budget, args.base_seed
     dtype, device = DTYPES[args.dtype], args.device
+
+    if device == 'cuda' and not torch.cuda.is_available():
+        print("CUDA device requested but not available -> using CPU instead")
+        device = 'cpu'
+
     last_frac = args.last_frac
     assert 0.0 < last_frac <= 1.0, "--last-frac must be in (0, 1]"
     div_thresh, div_patience = args.div_thresh, args.div_patience
@@ -207,8 +211,6 @@ def main(args):
                   f"running best normalized: {best_hist[-1]:.6e} "
                   f"local normalized: {local_hist[-1]:.6e} local best: {local_best}")
 
-            # Divergence check on the CURRENT iteration's value (the running best is
-            # monotone and can never exceed 1, so it cannot detect divergence).
             if not np.isfinite(local_hist[-1]):
                 rep_diverged = True
             elif local_hist[-1] > div_thresh:
@@ -229,8 +231,6 @@ def main(args):
                   f"stopping this configuration")
             break
 
-        # Windowed score: evaluation-weighted mean of the per-iteration best over the last
-        # `last_frac` of the budget (each iteration weighted by the evaluations it used).
         ev = np.asarray(evals[1:])                # drop the starting point
         loc = np.asarray(local_hist[1:])
         w = np.diff(evals)                        # evaluations used by each iteration

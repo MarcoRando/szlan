@@ -163,7 +163,7 @@ class YangN2(SyntheticTarget):
 
     def __init__(self, d, lam=1e-3, dtype=torch.float64, device='cuda', seed=1234):
         x_star = torch.zeros((1, d), dtype=dtype, device=device)
-        bounds = torch.tensor([[-10, 10] for _ in range(d)], dtype=dtype, device=device)
+        bounds = torch.tensor([[-5, 5] for _ in range(d)], dtype=dtype, device=device)
         super().__init__("YangN2", x_star, bounds=bounds, lam=lam, seed=seed)
 
     def __call__(self, x):

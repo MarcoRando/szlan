@@ -36,10 +36,10 @@ class SZLan(Optimizer):
         assert self.batch_size > 0, "batch_size must be positive"
 
         self.k = 0
-        self._pos = 0                       # next direction index within the round
-        self._acc = torch.zeros_like(x0)    # running sum of (f(x+hp)-f(x))/h * p
-        self._y_curr = None                 # f(x0), evaluated on the first ask of a round
-        self._P = None                      # cached chunk between ask and tell
+        self._pos = 0
+        self._acc = torch.zeros_like(x0)
+        self._y_curr = None
+        self._P = None
         self._stop = 0
         self._with_base = False
 
