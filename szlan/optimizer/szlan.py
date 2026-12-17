@@ -43,53 +43,36 @@ class SZLan(Optimizer):
         self._stop = 0
         self._with_base = False
 
-
-    @property
-    def round_start(self) -> bool:
-        return self._with_base
-
     def ask(self) -> torch.Tensor:
-        if self._P is not None:
-            raise RuntimeError("tell() must be called before the next ask()")
-        stop = min(self._pos + self.batch_size, self.direction_generator.n_directions)
-        P = self.direction_generator.directions(self._pos, stop).to(device=self.x0.device, dtype=self.x0.dtype)
-        self._P, self._stop = P, stop
-        self._with_base = self._y_curr is None
 
-        X = self.x0.view(1, -1) + self.h(self.k) * P
-        if self._with_base:
-            X = torch.cat((X, self.x0.view(1, -1)), dim=0)
-        return X
+        P = self.direction_generator().to(device=self.x0.device, dtype=self.x0.dtype)
+        # stop = min(self._pos + self.batch_size, self.direction_generator.n_directions)
+        # P = self.direction_generator.directions(self._pos, stop).to(device=self.x0.device, dtype=self.x0.dtype)
+        self._P = P
+#        self._P, self._stop = P, stop
+#        self._with_base = self._y_curr is None
+
+        X_next = self.x0.view(1, -1) + self.h(self.k) * P
+        X_prev = self.x0.view(1, -1) - self.h(self.k) * P
+        return torch.cat((X_next, X_prev), dim=0)
+
 
     def tell(self, X, y) -> bool:
-        if self._P is None:
-            raise RuntimeError("ask() must be called before tell()")
-        h_k = self.h(self.k)
-        y = y.reshape(-1).to(self.x0.dtype)
-        if self._with_base:
-            y_fwd, self._y_curr = y[:-1], y[-1]
-        else:
-            y_fwd = y
-        assert y_fwd.numel() == self._P.shape[0], "number of values does not match the last ask()"
 
-        self._acc += _ffd_accumulate(y_fwd, self._y_curr, self._P, h_k)
-        self._P = None
-        self._pos = self._stop
+        h_k = self.h(self.k)
+        y_next, y_prev = y[:self._P.shape[0]], y[self._P.shape[0]:]
+
+        diff = (y_next.reshape(-1) - y_prev.reshape(-1)) / (2 * h_k)
+
+        grad = diff @ self._P
+
         n = self.direction_generator.n_directions
-        if self._pos < n:
-            return False
 
         gamma_k = self.gamma(self.k)
         beta_k = self.beta(self.k)
-        g_k = self.direction_generator.nrm_const * self._acc / n
-        self.x0 = self.x0 - gamma_k * g_k
-        if not self.only_fd:
-            z_k = torch.randn(self.x0.shape, dtype=self.x0.dtype, device=self.x0.device, generator=self.generator)
-            self.x0 = self.x0 + sqrt(2 * gamma_k / beta_k) * z_k
+        g_k = self.direction_generator.nrm_const * grad / n
+        z_k = torch.randn(self.x0.shape, dtype=self.x0.dtype, device=self.x0.device, generator=self.generator)
+        self.x0 = self.x0 - gamma_k * g_k + sqrt(2 * gamma_k / beta_k) * z_k
 
-        self._acc.zero_()
-        self._y_curr = None
-        self._pos = 0
-        self.direction_generator.reset()
         self.k += 1
         return True

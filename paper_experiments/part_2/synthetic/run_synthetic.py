@@ -17,7 +17,7 @@ from algo_utils import add_algorithm_subparsers, build_algorithm, get_algorithm_
 
 DTYPES = {'float32': torch.float32, 'float64': torch.float64}
 
-EPS = 1e-10   # added to numerator and denominator of the normalized gap to avoid 0/0
+EPS = 1e-10 
 
 STAT_FIELDS = ['mean', 'median', 'std', 'sem', 'ci95_halfwidth', 'min', 'max', 'p05', 'p95']
 
@@ -25,7 +25,7 @@ SCORES = ['last', 'best']
 STAT_COLS = [f'{s}_{k}' for s in SCORES for k in STAT_FIELDS]
 COMMON_PARAMS = ['algorithm', 'target', 'd', 'budget', 'reps', 'base_seed', 'dtype', 'last_frac',
                  'div_thresh', 'div_patience']
-STATUS_COLS = ['diverged', 'n_reps_done']   # run outcome, not part of the configuration
+STATUS_COLS = ['diverged', 'n_reps_done']
 
 
 def get_arguments():
