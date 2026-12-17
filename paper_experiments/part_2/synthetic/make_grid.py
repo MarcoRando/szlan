@@ -13,7 +13,6 @@ BETAS = np.logspace(-2, 3, 20)
 
 
 def counts(d, fracs, minimum=1):
-    # always includes 1; duplicates collapse for small d
     return sorted({1} | {max(minimum, int(round(f * d))) for f in fracs})
 
 
@@ -35,7 +34,7 @@ def main():
     p = ap.ArgumentParser(description="Generate the Langevin grid-search job list")
     p.add_argument("target")
     p.add_argument("d", type=int)
-    p.add_argument("--reps", default=10, type=int)
+    p.add_argument("--reps", default=50, type=int)
     p.add_argument("--budget", default=100000, type=int)
     p.add_argument("--base-seed", default=1234, type=int)
     p.add_argument("--dtype", default='float64', choices=['float32', 'float64'])
