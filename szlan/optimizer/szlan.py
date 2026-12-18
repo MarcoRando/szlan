@@ -45,15 +45,15 @@ class SZLan(Optimizer):
 
     def ask(self) -> torch.Tensor:
 
-        P = self.direction_generator().to(device=self.x0.device, dtype=self.x0.dtype)
+ #       P = self.direction_generator().to(device=self.x0.device, dtype=self.x0.dtype)
         # stop = min(self._pos + self.batch_size, self.direction_generator.n_directions)
         # P = self.direction_generator.directions(self._pos, stop).to(device=self.x0.device, dtype=self.x0.dtype)
-        self._P = P
+        self._P = self.direction_generator().to(device=self.x0.device, dtype=self.x0.dtype)
 #        self._P, self._stop = P, stop
 #        self._with_base = self._y_curr is None
 
-        X_next = self.x0.view(1, -1) + self.h(self.k) * P
-        X_prev = self.x0.view(1, -1) - self.h(self.k) * P
+        X_next = self.x0.view(1, -1) + self.h(self.k) * self._P
+        X_prev = self.x0.view(1, -1) - self.h(self.k) * self._P
         return torch.cat((X_next, X_prev), dim=0)
 
 
@@ -75,4 +75,4 @@ class SZLan(Optimizer):
         self.x0 = self.x0 - gamma_k * g_k + sqrt(2 * gamma_k / beta_k) * z_k
 
         self.k += 1
-        return True
+        return g_k

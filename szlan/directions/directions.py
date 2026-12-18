@@ -1,21 +1,12 @@
 import torch
 
 
-def _mix(*ints: int) -> int:
-    mask = 0xFFFFFFFFFFFFFFFF
-    h = 0x9E3779B97F4A7C15
-    for i in ints:
-        h = ((h ^ (int(i) & mask)) * 0xBF58476D1CE4E5B9) & mask
-        h ^= h >> 31
-    return h & 0x7FFFFFFFFFFFFFFF
-
-
 class DirectionGenerator:
     def __init__(self,
                  d: int,  # dimension
                  l: int,  # number of directions per matrix
                  s: int,  # number of matrices
-                 nrm_const: float = 1.0,
+                 nrm_const: float = 1.0, # normalization constant
                  seed: int = 12131415,
                  device: str = "cpu",
                  dtype: torch.dtype = torch.float64):
@@ -78,10 +69,20 @@ class QRDirectionGenerator(DirectionGenerator):
         super().__init__(d=d, l=l, s=s, nrm_const=d, seed=seed, device=device, dtype=dtype)
 
     def __call__(self):
-        P = torch.randn((self.s, self.l, self.d), generator=self.generator, device=self.device, dtype=self.dtype)
-        Q, R = torch.linalg.qr(P)
-        Q = torch.where(R.diagonal(dim1=-2, dim2=-1) < 0, -Q, Q)
-        return Q.view(self.n_directions, self.d)
+        P = torch.randn((self.s, self.d, self.l), generator=self.generator,
+                        device=self.device, dtype=self.dtype)
+        Q, R = torch.linalg.qr(P, mode='reduced')          # Q: (s, d, l), orthonormal columns
+
+        signs = R.diagonal(dim1=-2, dim2=-1).sign()        # (s, l)
+        signs = torch.where(signs == 0, torch.ones_like(signs), signs)  # measure-zero safety
+        Q = Q * signs.unsqueeze(-2)                        # scale columns: Q @ diag(signs)
+
+        return Q.transpose(-1, -2).reshape(self.n_directions, self.d)   # (s*l, d), rows orthonormal within each group
+
+        # R_diag = R.diagonal(dim1=-2, dim2=-1).sign().view(-1, self.d)
+
+        # Q = torch.where(R.diagonal(dim1=-1, dim2=-2).sign() < 0, -Q, Q, )
+        # return Q.view(self.n_directions, self.d)
 
         # out = torch.empty((self.n_directions, self.d), device=self.device, dtype=self.dtype)
         # for b in range(self.n_directions // self.l):
