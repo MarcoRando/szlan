@@ -108,5 +108,5 @@ def build_szlan(params):
 #     return {name: getattr(args, name) for name in ALGORITHMS[args.algorithm].params}
 
 
-def build_algorithm(args, ctx):
-    return ALGORITHMS[args.algorithm].build(args, ctx)
+#def build_algorithm(args, ctx):
+#    return ALGORITHMS[args.algorithm].build(args, ctx)

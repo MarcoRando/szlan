@@ -55,7 +55,7 @@ class LipSmoothDissipative(SyntheticTarget):
 
     def __init__(self, d, L1=1.0, mu=1e-3, beta=1.0, kappa=2 * math.pi,
                  omega=2 * math.pi, lam=0.0, x_star=None, bound=100.0,
-                 dtype=torch.float64, device='cuda', seed=1234):
+                 dtype=torch.float64, device='cpu', seed=1234):
         if x_star is None:
             x_star = torch.zeros((1, d), dtype=dtype, device=device)
         bounds = torch.tensor([[-bound, bound] for _ in range(d)],
@@ -99,7 +99,7 @@ class LipSmoothDissipative(SyntheticTarget):
 class Salomon(SyntheticTarget):
 #    BOUNDS = (-100.0, 100.0)
 
-    def __init__(self, d, lam=1e-3, dtype=torch.float64, device='cuda', seed=1234):
+    def __init__(self, d, lam=1e-3, dtype=torch.float64, device='cpu', seed=1234):
         x_star = torch.zeros((1, d), dtype=dtype, device=device)
         bounds = torch.tensor([[-100.0, 100.0] for _ in range(d)], dtype=dtype, device=device)
         super().__init__("Salomon", x_star, bounds=bounds, lam=lam, seed=seed)
@@ -113,7 +113,7 @@ class Salomon(SyntheticTarget):
 class Alpine1(SyntheticTarget):
 #    BOUNDS = (-10.0, 10.0)
 
-    def __init__(self, d, lam=1e-3, dtype=torch.float64, device='cuda', seed=1234):
+    def __init__(self, d, lam=1e-3, dtype=torch.float64, device='cpu', seed=1234):
         x_star = torch.zeros((1, d), dtype=dtype, device=device)
         bounds = torch.tensor([[-10.0, 10.0] for _ in range(d)], dtype=dtype, device=device)
         super().__init__("Alpine1", x_star, bounds=bounds, lam=lam, seed=seed)
@@ -126,7 +126,7 @@ class Alpine1(SyntheticTarget):
 class Ackley(SyntheticTarget):
 #    BOUNDS = (-32.768, 32.768)
 
-    def __init__(self, d, lam=1e-3, dtype=torch.float64, device='cuda', seed=1234):
+    def __init__(self, d, lam=1e-3, dtype=torch.float64, device='cpu', seed=1234):
         x_star = torch.zeros((1, d), dtype=dtype, device=device)
         bounds = torch.tensor([[-32.768, 32.768] for _ in range(d)], dtype=dtype, device=device)
         super().__init__("Ackley", x_star, bounds=bounds, lam=lam, seed=seed)
@@ -144,7 +144,7 @@ class Ackley(SyntheticTarget):
 class Rastrigin(SyntheticTarget):
 #    BOUNDS = (-5.12, 5.12)
 
-    def __init__(self, d, lam=1e-3, dtype=torch.float64, device='cuda', seed=1234):
+    def __init__(self, d, lam=1e-3, dtype=torch.float64, device='cpu', seed=1234):
         x_star = torch.zeros((1, d), dtype=dtype, device=device)
         bounds = torch.tensor([[-5.12, 5.12] for _ in range(d)], dtype=dtype, device=device)
         super().__init__("Rastrigin", x_star, bounds=bounds, lam=lam, seed=seed)
@@ -156,7 +156,7 @@ class Rastrigin(SyntheticTarget):
 
 class AckleyL1(SyntheticTarget):
 
-    def __init__(self, d, lam=1e-3, dtype=torch.float64, device='cuda', seed=1234):
+    def __init__(self, d, lam=1e-3, dtype=torch.float64, device='cpu', seed=1234):
         x_star = torch.zeros((1, d), dtype=dtype, device=device)
         bounds = torch.tensor([[-32.768, 32.768] for _ in range(d)], dtype=dtype, device=device)
         super().__init__("AckleyL1", x_star, bounds=bounds, lam=lam, seed=seed)
@@ -173,7 +173,7 @@ class AckleyL1(SyntheticTarget):
 
 class ZigzagL1(SyntheticTarget):
 
-    def __init__(self, d, lam=1e-3, A=3.0, dtype=torch.float64, device='cuda', seed=1234):
+    def __init__(self, d, lam=1e-3, A=3.0, dtype=torch.float64, device='cpu', seed=1234):
         x_star = torch.zeros((1, d), dtype=dtype, device=device)
         bounds = torch.tensor([[-10.0, 10.0] for _ in range(d)], dtype=dtype, device=device)
         super().__init__("ZigzagL1", x_star, bounds=bounds, lam=lam, seed=seed)
@@ -199,7 +199,7 @@ class AckleyCosDiss(SyntheticTarget):
     """
 
     def __init__(self, d, c2=2e-3, beta=1e-3, kappa=2 * math.pi, m=None, lam=0.0,
-                 dtype=torch.float64, device='cuda', seed=1234):
+                 dtype=torch.float64, device='cpu', seed=1234):
         if not (c2 > 0 and beta >= 0 and kappa > 0):
             raise ValueError("Need c2 > 0, beta >= 0, kappa > 0")
         m = c2 / 2 if m is None else m
@@ -251,7 +251,7 @@ class RastriginL1LogDiss(SyntheticTarget):
     """
 
     def __init__(self, d, L1=100.0, c=5e-3, gamma=1e-3, omega=2 * math.pi,lam=0.0,
-                 bound=5.12, dtype=torch.float64, device='cuda', seed=1234):
+                 bound=5.12, dtype=torch.float64, device='cpu', seed=1234):
         if not (L1 > 0 and c > 0 and 0 <= gamma <= c / 2 and omega > 0):
             raise ValueError("Need L1 > 0, c > 0, 0 <= gamma <= c/2, omega > 0")
 
@@ -289,7 +289,7 @@ class TakagiL1(SyntheticTarget):
     # Self-similar sawtooth: kinks at every dyadic rational j / 2^k (k <= K), local minima at the
     # integers (value 0.1*|n|), global minimum f = 0 at x = 0. Valid for any d >= 1.
 
-    def __init__(self, d, lam=1e-3, K=4, dtype=torch.float64, device='cuda', seed=1234):
+    def __init__(self, d, lam=1e-3, K=4, dtype=torch.float64, device='cpu', seed=1234):
         x_star = torch.zeros((1, d), dtype=dtype, device=device)
         bounds = torch.tensor([[-5.0, 5.0] for _ in range(d)], dtype=dtype, device=device)
         super().__init__("TakagiL1", x_star, bounds=bounds, lam=lam, seed=seed)
@@ -307,7 +307,7 @@ class NesterovChebyshevRosenbrock(SyntheticTarget):
     # f(x) = 1/4 |x_1 - 1| + sum_{i=1}^{d-1} | x_{i+1} - 2|x_i| + 1 |
     # Nesterov's non-smooth Rosenbrock: min f = 0 at x = (1, ..., 1); requires d >= 2.
 
-    def __init__(self, d, lam=1e-3, dtype=torch.float64, device='cuda', seed=1234):
+    def __init__(self, d, lam=1e-3, dtype=torch.float64, device='cpu', seed=1234):
         assert d >= 2, "NesterovChebyshevRosenbrock requires d >= 2"
         x_star = torch.ones((1, d), dtype=dtype, device=device)
         bounds = torch.tensor([[-5.0, 5.0] for _ in range(d)], dtype=dtype, device=device)
@@ -323,7 +323,7 @@ class YangN2(SyntheticTarget):
     # Standard Xin-She Yang N.2 benchmark. Non-smooth at x_i = 0 (kink from |x_i|),
     # highly multimodal from the sin(x^2) term, global minimum f = 0 at x = 0. Valid for any d >= 1.
 
-    def __init__(self, d, lam=1e-3, dtype=torch.float64, device='cuda', seed=1234):
+    def __init__(self, d, lam=1e-3, dtype=torch.float64, device='cpu', seed=1234):
         x_star = torch.zeros((1, d), dtype=dtype, device=device)
         bounds = torch.tensor([[-5, 5] for _ in range(d)], dtype=dtype, device=device)
         super().__init__("YangN2", x_star, bounds=bounds, lam=lam, seed=seed)

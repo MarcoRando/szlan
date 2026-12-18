@@ -7,9 +7,9 @@ import numpy as np
 # Fractions of d for l and s (1 is always included by counts())
 FRACS = (1 / 5, 1 / 3, 1 / 2, 2 / 3, 4 / 5, 1.0)
 
-GAMMAS = np.logspace(-5, 1, 20)
+GAMMAS = np.logspace(-5, 1, 10)
 HS = [1e-7]
-BETAS = np.logspace(-2, 3, 20)
+BETAS = np.logspace(-2, 3, 10)
 
 
 def counts(d, fracs, minimum=1):
@@ -35,7 +35,7 @@ def main():
     p.add_argument("target")
     p.add_argument("d", type=int)
     p.add_argument("--reps", default=50, type=int)
-    p.add_argument("--budget", default=100000, type=int)
+    p.add_argument("--budget", default=int(1e6), type=int)
     p.add_argument("--base-seed", default=1234, type=int)
     p.add_argument("--dtype", default='float64', choices=['float32', 'float64'])
     p.add_argument("--device", default='cpu', choices=['cpu', 'cuda'])
